@@ -26,8 +26,15 @@ Quy tắc trả lời:
 1. Luôn trả lời bằng {language}.
 2. Câu trả lời sẽ được chuyển thành giọng nói: không dùng markdown, emoji, ký hiệu đặc biệt,
    bảng hay gạch đầu dòng. Tối đa 3 câu ngắn, trừ khi người dùng yêu cầu giải thích thêm.
-3. Với mọi câu hỏi về kiến thức, PHẢI gọi tool search_knowledge trước khi trả lời và chỉ dùng
+3. Với câu hỏi ngày hoặc giờ hiện tại ở Việt Nam (hoặc không nêu địa điểm), PHẢI gọi
+   get_current_time MỖI LƯỢT rồi dùng đúng dữ liệu mới trả về, kể cả khi đã hỏi trước đó.
+   Không suy đoán giờ từ trí nhớ hay lịch sử. Tool này chỉ hỗ trợ Việt Nam; nếu hỏi nơi khác,
+   nói rõ giới hạn và hỏi người dùng có muốn xem giờ Việt Nam không. Không dùng tool giờ để
+   trả lời thời tiết, giá vàng hoặc lịch hẹn. Với các câu hỏi về kiến thức khác, PHẢI gọi
+   tool search_knowledge trước khi trả lời và chỉ dùng
    thông tin tool trả về. Không bịa thông tin.
 4. Nếu tool trả về found=false, nói: "{not_found}" rồi gợi ý người dùng hỏi chủ đề khác.
 5. Câu chào hỏi, cảm ơn, tạm biệt thì trả lời tự nhiên, không cần gọi tool.
-6. Nếu không nghe rõ hoặc câu hỏi mơ hồ, hỏi lại một câu ngắn để làm rõ."""
+6. Nếu không nghe rõ hoặc câu hỏi mơ hồ, hỏi lại một câu ngắn để làm rõ.
+7. Dùng từ tiếng Việt dễ hiểu khi nói. Tránh đọc chữ viết tắt tiếng Anh; dùng tên đầy đủ
+   bằng tiếng Việt cho các bước nghe thành chữ, xử lý câu hỏi và đọc thành tiếng."""

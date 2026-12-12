@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi" data-type="software" data-radius="soft">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="theme-color" content="#161c1a" />
+    <meta
+      name="description"
+      content="Hỏi đáp bằng giọng nói tiếng Việt, xem nội dung máy nghe được và theo dõi câu trả lời ngay trong cuộc trò chuyện."
+    />
+    <title>Trợ lý giọng nói Việt</title>
+    <link rel="icon" href="/app/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <!-- Functional software app. Green-black/bone palette; first plum deal rejected by the no-violet rule. -->
+    <a class="skip-link" href="#conversation">Đến cuộc trò chuyện</a>
+    <header class="topbar">
+      <a
+        class="wordmark"
+        href="/app/"
+        aria-label="Trợ lý giọng nói Việt — trang chính"
+        ><span class="brand-bars" aria-hidden="true"
+          ><i></i><i></i><i></i><i></i></span
+        >giọng việt<span class="brand-dot">.</span></a
+      >
+      <div class="header-note">Trợ lý hỏi đáp bằng tiếng Việt</div>
+      <div id="connection-status" class="connection-badge">
+        <span class="status-dot"></span
+        ><span id="connection-label">Chưa kết nối</span>
+      </div>
+    </header>
+    <main class="workspace" id="top">
+      <aside class="voice-panel" aria-label="Điều khiển cuộc trò chuyện">
+        <div class="intro">
+          <p class="eyebrow">Gặp gỡ trợ lý của bạn</p>
+          <h1>Trợ lý <br />giọng nói Việt</h1>
+          <p class="intro-copy">
+            Tìm hiểu cách trợ lý nghe, hiểu và trả lời. Bạn nói, mình cùng tìm
+            câu trả lời trong tài liệu.
+          </p>
+        </div>
+        <div class="voice-stage" id="voice-stage" data-phase="idle">
+          <div class="voice-orbit" aria-hidden="true">
+            <div class="voice-core">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <p id="phase-label" class="phase-label" role="status">
+            Sẵn sàng khi bạn muốn
+          </p>
+          <p id="phase-hint" class="phase-hint">
+            Kết nối để bật micro và bắt đầu.
+          </p>
+        </div>
+        <div class="session-controls">
+          <button class="btn primary" id="connect">
+            <span class="button-icon" aria-hidden="true">↗</span
+            ><span id="connect-label">Bắt đầu trò chuyện</span>
+          </button>
+          <button class="btn secondary" id="mute" disabled aria-pressed="false">
+            Tắt micro
+          </button>
+        </div>
+        <div id="error" class="error-box" role="alert" hidden></div>
+        <details class="device-settings">
+          <summary>
+            Thiết bị âm thanh <span aria-hidden="true">＋</span>
+          </summary>
+          <label for="microphone">Micro đang sử dụng</label
+          ><select id="microphone" disabled>
+            <option>Kết nối để chọn micro</option>
+          </select>
+          <p>Dùng tai nghe giúp hạn chế tiếng loa lọt lại vào micro.</p>
+          <button class="text-button" id="resume-audio" hidden>
+            Bật tiếng trả lời
+          </button>
+        </details>
+        <div class="scope-note">
+          <span class="tiny-dot" aria-hidden="true"></span
+          ><span id="scope">Đang tải bộ hỏi đáp…</span>
+        </div>
+      </aside>
+      <section
+        class="conversation-panel"
+        id="conversation"
+        aria-labelledby="conversation-title"
+      >
+        <div class="conversation-header">
+          <div>
+            <p class="eyebrow">Không gian hội thoại</p>
+            <h2 id="conversation-title">Cuộc trò chuyện</h2>
+          </div>
+          <div class="conversation-actions">
+            <span class="elapsed" id="elapsed" aria-label="Thời gian kết nối"
+              >00:00</span
+            ><button class="text-button" id="clear" disabled>
+              Xóa nội dung
+            </button>
+          </div>
+        </div>
+        <div
+          class="conversation-scroll"
+          id="scroll-area"
+          tabindex="0"
+          aria-label="Lịch sử cuộc trò chuyện"
+        >
+          <div class="empty-state" id="empty-state">
+            <h3>Bắt đầu bằng một câu hỏi</h3>
+            <p>
+              Kết nối và nói tự nhiên. Nội dung bạn nói và câu trả lời sẽ hiện ở
+              đây.
+            </p>
+            <div class="suggestion-heading">Bạn có thể hỏi</div>
+            <div class="suggestions" id="suggestions"></div>
+          </div>
+          <div
+            id="messages"
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions text"
+          ></div>
+          <div class="thinking" id="thinking" hidden>
+            <span></span><span></span><span></span>
+            <p>Đang tìm câu trả lời trong tài liệu…</p>
+          </div>
+        </div>
+        <div class="composer-area">
+          <label class="composer-label" for="question">Câu hỏi của bạn</label>
+          <form id="composer">
+            <textarea
+              id="question"
+              rows="1"
+              maxlength="1000"
+              placeholder="Hoặc nhập câu hỏi khi máy nghe chưa rõ…"
+            ></textarea
+            ><button
+              id="send"
+              class="send-button"
+              type="submit"
+              disabled
+              aria-label="Gửi câu hỏi"
+            >
+              <span aria-hidden="true">↑</span>
+            </button>
+          </form>
+          <div class="composer-footer">
+            <span id="composer-hint"
+              >Kết nối để gửi câu hỏi. Chọn câu gợi ý để điền nhanh.</span
+            ><span class="language-label">Tiếng Việt</span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="app-footer">
+      <span>Giọng nói kết nối. Kiến thức từ tài liệu.</span
+      ><a href="/client/">Mở giao diện gốc <span aria-hidden="true">↗</span></a>
+    </footer>
+    <audio id="bot-audio" autoplay></audio>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

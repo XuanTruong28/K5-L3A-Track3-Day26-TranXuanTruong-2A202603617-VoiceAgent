@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import glob
 import os
 import re
 import subprocess
@@ -11,7 +12,9 @@ import sys
 from .config import PROJECT_ROOT, ConfigError, load_config
 from .evaluation import accuracy, load_cases, run_eval
 from .knowledge import KnowledgeBase
+from .latency import summarize_latency
 from .tools import search_knowledge
+from .transcript import read_transcript
 
 EVAL_PATH = PROJECT_ROOT / "eval" / "questions.json"
 
@@ -125,8 +128,26 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(f"✗ {exc}\nSửa .env rồi chạy lại (kiểm tra bằng: voice-agent check).")
         return 1
     cmd = [sys.executable, "-m", "voice_agent.bot", "--host", args.host, "--port", str(args.port)]
-    print(f"→ Mở trình duyệt: http://localhost:{args.port}/client  (Ctrl+C để dừng)")
+    print(f"→ Mở trình duyệt: http://localhost:{args.port}/app/  (Ctrl+C để dừng)")
     return subprocess.call(cmd, env=os.environ.copy())
+
+
+def cmd_latency(args: argparse.Namespace) -> int:
+    try:
+        paths = sorted({path for pattern in args.paths for path in glob.glob(pattern)})
+        if not paths:
+            raise ValueError("Không tìm thấy transcript khớp đường dẫn")
+        from pathlib import Path
+
+        summary = summarize_latency(row for path in paths for row in read_transcript(Path(path)))
+    except (OSError, ValueError) as exc:
+        print(f"✗ {exc}")
+        return 1
+    print(f"Số lượt đo: {summary['count']}")
+    print(f"Latency trung bình: {summary['mean_seconds']:.3f} s")
+    print(f"Latency p90 (nearest-rank): {summary['p90_seconds']:.3f} s")
+    print("Mốc Pipecat VAD dừng nói → bot bắt đầu phát; chưa gồm độ trễ loa trình duyệt.")
+    return 0
 
 
 def has_video_link(text: str) -> bool:
@@ -214,10 +235,14 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--path", default=EVAL_PATH)
     ev.set_defaults(func=cmd_eval)
 
-    run = sub.add_parser("run", help="Chạy voice agent, mở http://localhost:7860/client")
+    run = sub.add_parser("run", help="Chạy voice agent, mở http://localhost:7860/app/")
     run.add_argument("--host", default="localhost")
     run.add_argument("--port", type=int, default=7860)
     run.set_defaults(func=cmd_run)
+
+    latency = sub.add_parser("latency", help="Tổng hợp latency thực từ transcript JSONL")
+    latency.add_argument("paths", nargs="+", help="Đường dẫn hoặc glob transcript")
+    latency.set_defaults(func=cmd_latency)
 
     sub.add_parser("submission-check", help="Checklist trước khi nộp bài").set_defaults(
         func=cmd_submission_check

@@ -22,6 +22,9 @@ voice-agent = "voice_agent.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+voice_agent = ["web/*.html", "web/*.svg", "web/*.txt", "web/assets/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"

@@ -6,6 +6,7 @@ cho Pipecat (``knowledge_tool_schema`` + ``make_knowledge_handler``) chỉ là l
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
 
 from loguru import logger
@@ -14,6 +15,52 @@ from .config import AgentConfig
 from .knowledge import KnowledgeBase
 
 SEARCH_KNOWLEDGE = "search_knowledge"
+CURRENT_TIME = "get_current_time"
+VIETNAM_TIMEZONE = timezone(timedelta(hours=7), "Asia/Ho_Chi_Minh")
+
+
+def get_current_time(now: datetime | None = None) -> dict[str, str]:
+    """Read the server clock; injected aware instants make conversion testable offline."""
+    instant = datetime.now(UTC) if now is None else now
+    if instant.tzinfo is None or instant.utcoffset() is None:
+        raise ValueError("An aware datetime is required")
+    local = instant.astimezone(VIETNAM_TIMEZONE)
+    return {
+        "timezone": "Asia/Ho_Chi_Minh",
+        "utc_offset": "+07:00",
+        "datetime": local.isoformat(timespec="seconds"),
+        "date": local.date().isoformat(),
+        "time": local.strftime("%H:%M:%S"),
+        "spoken": (
+            f"Tại Việt Nam, hiện là {local.hour} giờ {local.minute} phút {local.second} giây, "
+            f"ngày {local.day} tháng {local.month} năm {local.year}."
+        ),
+        "source": "server_clock",
+    }
+
+
+def current_time_tool_schema():
+    from pipecat.adapters.llm.schemas.function_schema import FunctionSchema
+
+    return FunctionSchema(
+        name=CURRENT_TIME,
+        description=(
+            "Lấy ngày và giờ hiện tại tại Việt Nam, múi giờ UTC cộng 7, từ đồng hồ máy chủ. "
+            "Gọi lại mỗi khi người dùng hỏi ngày hoặc giờ hiện tại; không hỗ trợ nơi khác."
+        ),
+        properties={},
+        required=[],
+    )
+
+
+def make_current_time_handler(transcript=None):
+    async def handler(params) -> None:
+        result = get_current_time()
+        if transcript is not None:
+            transcript.write("tool", CURRENT_TIME, kind="tool_result", result=result)
+        await params.result_callback(result)
+
+    return handler
 
 
 def search_knowledge(kb: KnowledgeBase, cfg: AgentConfig, query: str) -> dict[str, Any]:

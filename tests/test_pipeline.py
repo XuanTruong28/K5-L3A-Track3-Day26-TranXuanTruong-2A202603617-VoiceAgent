@@ -11,7 +11,13 @@ import pytest
 from voice_agent.config import load_config
 from voice_agent.prompts import build_system_prompt
 from voice_agent.services import build_llm, build_stt, build_tts, build_vad
-from voice_agent.tools import SEARCH_KNOWLEDGE, knowledge_tool_schema, make_knowledge_handler
+from voice_agent.tools import (
+    CURRENT_TIME,
+    SEARCH_KNOWLEDGE,
+    knowledge_tool_schema,
+    make_current_time_handler,
+    make_knowledge_handler,
+)
 
 
 def test_bot_module_imports():
@@ -57,6 +63,12 @@ def test_openai_compatible_base_url(base_env):
     assert "localhost:11434" in str(llm._client.base_url)
 
 
+def test_stt_domain_vocabulary_is_forwarded_to_service(base_env):
+    cfg = load_config({**base_env, "STT_PROMPT": "Vietnamese: STT, TTS, VAD."})
+    stt = build_stt(cfg)
+    assert stt._settings.prompt == "Vietnamese: STT, TTS, VAD."
+
+
 def test_tool_registers_on_llm(base_env):
     from voice_agent.knowledge import KnowledgeBase
 
@@ -64,7 +76,9 @@ def test_tool_registers_on_llm(base_env):
     llm = build_llm(cfg, "x")
     kb = KnowledgeBase.from_file(cfg.knowledge_path)
     llm.register_function(SEARCH_KNOWLEDGE, make_knowledge_handler(kb, cfg))
+    llm.register_function(CURRENT_TIME, make_current_time_handler())
     assert llm.has_function(SEARCH_KNOWLEDGE)
+    assert llm.has_function(CURRENT_TIME)
     assert knowledge_tool_schema().name == SEARCH_KNOWLEDGE
 
 
@@ -90,4 +104,5 @@ def test_system_prompt_enforces_voice_and_grounding(base_env):
     prompt = build_system_prompt(load_config({**base_env, "AGENT_NAME": "Mai"}))
     assert "Mai" in prompt
     assert SEARCH_KNOWLEDGE in prompt
+    assert CURRENT_TIME in prompt
     assert "markdown" in prompt

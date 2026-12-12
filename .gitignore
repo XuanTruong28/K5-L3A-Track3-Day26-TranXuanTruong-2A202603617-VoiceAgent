@@ -13,6 +13,11 @@ __pycache__/
 venv/
 .pytest_cache/
 .ruff_cache/
+node_modules/
+build/
+.playwright-cli/
+.taste-skill/
+output/
 .coverage
 htmlcov/
 uv.lock
@@ -22,6 +27,10 @@ logs/*
 !logs/.gitkeep
 *.wav
 *.mp3
+*.mp4
+*.webm
+*.m4a
+*.ogg
 
 # Editors and operating systems
 .idea/
