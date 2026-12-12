@@ -1,8 +1,11 @@
-# Đánh giá trợ lý giọng nói Việt
+# Đánh giá end-to-end
 
-Bộ hỏi đáp chốt để kiểm thử dùng câu hỏi và câu trả lời tiếng Việt, tránh chữ viết tắt khó nghe.
+Hỏi bằng **giọng nói** toàn bộ câu trong `eval/questions.json` (cấu hình chốt trong
+`ARCHITECTURE.md`). Lấy câu STT nghe được và câu bot trả lời từ `logs/transcript-*.jsonl`.
 
-## 1. Kết quả tìm tài liệu không dùng micro
+> 👀 Xem bài mẫu đã điền đầy đủ, có sơ đồ và biểu đồ: [`EVALUATION.example.md`](examples/EVALUATION.example.md)
+
+## 1. Retrieval offline
 
 Đã chạy với `knowledge/faq.md` gồm 18 mục và `eval/questions.json` gồm 21 câu, trong đó 3 câu ngoài phạm vi:
 
@@ -13,13 +16,13 @@ Retrieval accuracy: 100% (21/21)
 Trong phạm vi: 18/18 mục đứng đầu đúng heading mong đợi. Ngoài phạm vi: 3/3 không tìm thấy ở ngưỡng 0.2.
 Đây là kết quả tìm kiếm, chưa phải tỷ lệ đúng của toàn bộ hội thoại giọng nói. Các câu có cách nói khác heading và có hai câu viết không dấu.
 
-## 2. Đánh giá bằng giọng nói với cấu hình chốt
+## 2. Kết quả bằng giọng nói
 
 Cấu hình chốt là B0: thời gian chờ im lặng 0.2 giây, tối đa 300 token; các thành phần khác giữ như `ARCHITECTURE.md`. Tái sử dụng 5 câu có cùng ý trong phiên B0 `77df9b94`, ghi nguyên văn máy nghe được; câu 12 cần người dùng nói tiếp sau khi bị tách.
 
 Các câu mới được hỏi trong phiên `89769131`, cùng các tham số B0. Bảng đã có đủ 21 câu: 18 trong phạm vi, 3 ngoài phạm vi. Chấm nội dung theo văn bản thực trong transcript; không xem các lượt cần nhắc lại là đúng ngay từ lượt đầu.
 
-| # | Câu hỏi nói | Máy nghe được | Trợ lý trả lời | Đúng tài liệu? | Ghi chú |
+| # | Câu hỏi (nói) | STT nghe được | Bot trả lời (tóm tắt) | Đúng tài liệu? | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Trợ lý giọng nói nghe và trả lời người dùng như thế nào? | Trả lời giọng nói nghe và trả lời người dùng như thế nào? | Micro → chữ → xử lý câu hỏi → đọc thành tiếng; tra tài liệu trước kiến thức | Đúng | `89769131` |
 | 2 | Làm sao máy nghe lời nói thành chữ? | Làm sao? Máy nghe lời nói thành chữ. | Chuyển tiếng nói thành văn bản bằng nhận dạng giọng nói | Đúng ý chính, có chi tiết mở rộng | Bot thêm ví dụ máy tính/điện thoại không ghi trong FAQ; B0 `77df9b94` |
@@ -48,14 +51,14 @@ Các câu mới được hỏi trong phiên `89769131`, cùng các tham số B0.
 | Chỉ số | Giá trị |
 | --- | --- |
 | Tìm tài liệu offline | 21/21 |
-| Đúng ý chính ngay, trong phạm vi | 15/18; câu 2 có thêm ví dụ thiết bị ngoài câu chữ FAQ |
+| Trả lời đúng tài liệu (trong phạm vi) | 15/18; câu 2 có thêm ví dụ thiết bị ngoài câu chữ FAQ |
 | Đúng sau nhắc lại hoặc nói tiếp, trong phạm vi | 3/18: câu 4, 12, 17 |
 | Đủ ý trả lời sau khi làm rõ, trong phạm vi | 18/18; không đồng nghĩa 18/18 đúng ngay hoặc bám tuyệt đối từng chi tiết trong KB |
-| Từ chối đúng, ngoài phạm vi | 3/3; câu 21 nghe sai tên bánh nhưng vẫn giữ quyết định ngoài phạm vi |
-| Câu có chi tiết mở rộng ngoài FAQ | 1: ví dụ máy tính/điện thoại trong câu 2; không ghi nhận dữ kiện sai cụ thể, giá hoặc công thức tự tạo |
-| Lỗi nhận dạng/ghép lượt làm hỏng phản hồi đầu | 2 câu: 4 và 17 |
+| Từ chối đúng (ngoài phạm vi) | 3/3; câu 21 nghe sai tên bánh nhưng vẫn giữ quyết định ngoài phạm vi |
+| Câu bịa thông tin | Không ghi nhận dữ kiện sai cụ thể, giá hoặc công thức tự tạo; có 1 câu mở rộng ngoài FAQ: ví dụ máy tính/điện thoại ở câu 2 |
+| Lỗi STT (nghe sai làm hỏng câu trả lời) | 2 câu: 4 và 17 |
 | Trả lời sớm khi người dùng chưa nói hết câu | 1 câu: 12 |
-| Latency trung bình | 4.243 giây, 23 lần bắt đầu phát âm thanh cho bộ 21 câu |
+| Latency trung bình (s) | 4.243 giây, 23 lần bắt đầu phát âm thanh cho bộ 21 câu |
 | Latency p90, nearest-rank | 6.158 giây |
 
 Bộ đánh giá cuối không gồm phiên chẩn đoán `bf6c2968`, các cấu hình B1/B2/B3 hoặc phiên B3 thử ngắn. Các số đo ở `docs/voice-measurements.csv` gồm 6 phản hồi liên quan 5 câu B0 và 17 phản hồi cho 16 câu bổ sung, bao gồm phản hồi sớm/lần đầu sai của câu 12 và 17. Một lượt đầu B0 ngoài bộ câu hỏi được đánh dấu loại.
@@ -63,7 +66,7 @@ Bộ đánh giá cuối không gồm phiên chẩn đoán `bf6c2968`, các cấu
 Để tái tính từ `docs/voice-measurements.csv`, chỉ lấy dòng `included=True`: trung bình là
 tổng latency chia số lượt; p90 là phần tử thứ `ceil(0.9*N)` trong dãy tăng dần. Nhãn `selected-B0` là nhóm tổng hợp hai phiên cùng cấu hình, không phải một cấu hình mới. Số đo kết thúc ở mốc phát âm thanh máy chủ, chưa phải loa người dùng; các lượt bị hủy trước khi phát không có số đo, không bị điền thành 0. Chưa chấm điểm riêng độ tự nhiên/phát âm của giọng tổng hợp.
 
-Ba lỗi chính cần cải thiện từ bộ đánh giá thực:
+## 4. Phân tích lỗi
 
 1. **Nhận dạng sai câu 4:** nhiều đoạn được nhận dạng sai; bot trả lời đúng sau khi người dùng nhắc lại. Dữ liệu đã bỏ thuật ngữ viết tắt nhưng vẫn còn lỗi nghe. Các hướng cải thiện chưa được đo đối chứng gồm tai nghe, mức micro và gợi ý ngôn ngữ.
 2. **Kết thúc lượt sớm ở câu 12:** bot đáp sau đoạn “trả lời chậm” trước khi nhận phần “thì làm sao nhanh hơn”. Sau phần nói tiếp, câu trả lời đúng. Bảng tuning cho thấy tăng thời gian chờ không giải quyết chắc chắn lỗi ngập ngừng trong lần thử này; cần đo lại với khoảng ngừng và môi trường được kiểm soát.
@@ -71,7 +74,7 @@ Ba lỗi chính cần cải thiện từ bộ đánh giá thực:
 
 Ngoài ra, câu 2 có ví dụ thiết bị không được FAQ nêu rõ. Cần siết cách diễn đạt theo kết quả công cụ và kiểm thử lại trước khi khẳng định grounding tuyệt đối. Dữ liệu gốc và bộ câu hỏi được giữ nguyên trong kết quả đánh giá.
 
-## 4. Quan sát thực tế trước khi chốt bộ hỏi đáp
+### Quan sát chẩn đoán bổ sung
 
 Phiên `bf6c2968` trước khi đổi bộ hỏi đáp sang tiếng Việt dễ nói:
 
