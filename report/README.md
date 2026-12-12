@@ -1,11 +1,12 @@
-# Báo cáo bài lab Voice Agent
+# Báo cáo nộp bài
 
-## Thông tin người thực hiện
+## Người nộp
 
 - Họ tên: Trần Xuân Trường.
 - MSSV: 2A202603617.
 - Lớp: L3A.
 - Hình thức: cá nhân.
+- Domain đã chọn: Kiến thức về trợ lý giọng nói, diễn đạt bằng tiếng Việt.
 
 ## Sản phẩm
 
@@ -32,11 +33,11 @@ trước khi bổ sung bonus B; kết quả hai phép thử được trình bày
 
 ## Video demo
 
-[Voice Agent Demo.mp4 — Google Drive](https://drive.google.com/file/d/1GB0aU_HNwBoNVFi7IVb8sQLQZxHKr24s/view?usp=drive_link)
+Link video: [Voice Agent Demo.mp4 — Google Drive](https://drive.google.com/file/d/1GB0aU_HNwBoNVFi7IVb8sQLQZxHKr24s/view?usp=drive_link)
 
 ## Khai báo sử dụng AI
 
-| Công cụ | Phạm vi hỗ trợ |
+| Công cụ | Dùng cho phần nào |
 | --- | --- |
 | OpenAI Codex | Đọc đề, lên kế hoạch từng checkpoint; hướng dẫn cài đặt, cấu hình, thử nghiệm bằng micro, tuning và chuẩn bị demo. |
 | OpenAI Codex | Hỗ trợ biên soạn dữ liệu FAQ/eval từ tài liệu nguồn; viết và chỉnh sửa code pipeline, đo latency, giao diện, công cụ ngày giờ và test. |

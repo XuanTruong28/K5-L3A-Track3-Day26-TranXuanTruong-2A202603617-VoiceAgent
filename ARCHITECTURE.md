@@ -1,6 +1,6 @@
-# Kiến trúc trợ lý giọng nói Việt
+# Voice Agent Architecture Record
 
-## 1. Tổng quan hệ thống
+## 1. System overview
 
 Phạm vi là kiến thức về trợ lý giọng nói, dành cho người mới học. Bộ hỏi đáp có 18 mục tự biên soạn, sử dụng câu hỏi và câu trả lời tiếng Việt, không buộc người nói đọc chữ viết tắt tiếng Anh. Nguồn được ghi ở đầu `knowledge/faq.md`: README, tài liệu kiến trúc/tuning của lab và mã nguồn starter. Câu ngoài phạm vi như thời tiết, giá vàng hoặc công thức nấu ăn phải bị từ chối.
 
@@ -20,7 +20,7 @@ flowchart LR
 
 Mã kết nối và pipeline ở `src/voice_agent/bot.py`; dựng dịch vụ ở `services.py`; tìm tài liệu ở `knowledge.py` và `tools.py`. Phát hiện giọng nói được cung cấp cho bộ gom lượt; sơ đồ mô tả luồng chức năng, không phải từng bộ xử lý trong mã.
 
-## 2. Thành phần và cấu hình đang đo
+## 2. Thành phần và cấu hình chốt
 
 | Thành phần | Dịch vụ / mô hình | Tham số B0 | Lý do bắt đầu với cấu hình này |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ Mã kết nối và pipeline ở `src/voice_agent/bot.py`; dựng dịch vụ �
 
 Có thêm `STT_PROMPT` cho OpenAI để thử gợi ý từ vựng khi cần; các cấu hình đã đo thuần tiếng Việt để trống tùy chọn này. Cấu hình chốt là B0 với các tham số ở bảng trên.
 
-## 3. Grounding và dữ liệu
+## 3. Grounding và an toàn
 
 System prompt yêu cầu trả lời tiếng Việt, tối đa ba câu ngắn, không dùng bảng/Markdown trong câu được đọc. Mọi câu hỏi kiến thức phải gọi `search_knowledge`; chỉ dùng thông tin công cụ trả về. Với `found=false`, thông báo chưa có thông tin và gợi ý hỏi chủ đề khác. Chào hỏi và cảm ơn không cần tra cứu; câu mơ hồ cần hỏi lại.
 
@@ -85,7 +85,7 @@ Chẩn đoán ban đầu trước khi đổi bộ hỏi đáp sang thuần tiế
 
 B3 có một phiên thử ngắn `060f612c` trước phiên đủ bộ; phiên ngắn không có cùng 5 câu nên không đưa vào bảng. B3 p90 là 5.981 giây.
 
-## 5. Hành vi khi có lỗi
+## 5. Failure policy
 
 | Tình huống | Hành vi / bằng chứng hiện có | Trạng thái |
 | --- | --- | --- |
@@ -93,11 +93,12 @@ B3 có một phiên thử ngắn `060f612c` trước phiên đủ bộ; phiên n
 | Nghe sai từ viết tắt | Có lượt ghi thành “SDT”, “Es Tạ”; khó nhận dạng thuật ngữ | Đã đổi toàn bộ bộ hỏi đáp và bộ câu đo sang tiếng Việt |
 | Câu mơ hồ | Phiên chẩn đoán có phản hồi hỏi người dùng nói rõ hơn | Đã quan sát |
 | Người dùng nói chen | Có câu trả lời trong phiên chẩn đoán được đánh dấu `interrupted=true` | Đã quan sát trong transcript |
+| Provider lỗi 401/429/timeout | Ngoài phạm vi phép thử hiện tại | Chưa kiểm tra cưỡng bức |
 | Im lặng lâu | Không thêm bộ nhắc tự động; giữ cơ chế chờ của starter | Chưa thử theo thời gian cố định |
 
 Đánh giá cuối dùng hai phiên cùng cấu hình B0: `77df9b94` và `89769131`. Chi tiết đủ 21 câu ở `docs/EVALUATION.md`, số đo ở `docs/voice-measurements.csv`: trung bình 4.243 giây, p90 6.158 giây trên 23 phản hồi, gồm phản hồi sớm/sai rồi làm rõ. Có 15/18 câu kiến thức đúng ý chính ngay, 3 câu cần làm rõ; một câu có thêm ví dụ ngoài FAQ.
 
-## 6. Tái lập và kiểm chứng
+## 6. Reproducibility
 
 - Windows, Python 3.14.6, `pipecat-ai` 1.18.0, OpenAI SDK 3.68.0.
 - Máy đo: Intel Core i5-11400H 2.70 GHz, RAM theo hệ thống 15.8 GB, kết nối Wi-Fi. Không đo băng thông Internet hoặc độ trễ mạng độc lập.
